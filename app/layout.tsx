@@ -12,6 +12,10 @@ const notoSans = Noto_Sans_SC({
 export const metadata: Metadata = {
   title: "HotScope · 全网热榜",
   description: "一个简洁、透明的国内外多平台热搜聚合站",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
