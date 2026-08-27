@@ -483,6 +483,27 @@ button {
   color: var(--muted);
 }
 
+.pin-button {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.45;
+}
+
+.pin-button:hover,
+.pin-button.pinned {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  opacity: 1;
+}
+
 .board-head > a:hover {
   color: var(--text);
   background: var(--surface-soft);

@@ -10,6 +10,7 @@ import {
   Languages,
   List,
   Moon,
+  Pin,
   RefreshCw,
   Search,
   Star,
@@ -30,6 +31,7 @@ type PlatformFilter = PlatformId | "all";
 type LanguageMode = "original" | "zh";
 
 const FAVORITES_KEY = "hotscope:favorites";
+const PINNED_KEY = "hotscope:pinned-platforms";
 const THEME_KEY = "hotscope:theme";
 const TRANSLATION_ITEMS_PER_BOARD = 10;
 
@@ -66,6 +68,7 @@ export function TrendDashboard() {
   const [view, setView] = useState<ViewMode>("cards");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [pinnedPlatforms, setPinnedPlatforms] = useState<Set<PlatformId>>(new Set());
   const [dark, setDark] = useState(false);
   const [languageMode, setLanguageMode] = useState<LanguageMode>("original");
   const [translations, setTranslations] = useState<Record<string, string>>({});
@@ -91,7 +94,9 @@ export function TrendDashboard() {
 
   useEffect(() => {
     const storedFavorites = localStorage.getItem(FAVORITES_KEY);
+    const storedPinned = localStorage.getItem(PINNED_KEY);
     let savedFavorites: string[] = [];
+    let savedPinned: PlatformId[] = [];
     if (storedFavorites) {
       try {
         savedFavorites = JSON.parse(storedFavorites) as string[];
@@ -99,11 +104,20 @@ export function TrendDashboard() {
         localStorage.removeItem(FAVORITES_KEY);
       }
     }
+    if (storedPinned) {
+      try {
+        savedPinned = (JSON.parse(storedPinned) as PlatformId[])
+          .filter((id) => id in platforms);
+      } catch {
+        localStorage.removeItem(PINNED_KEY);
+      }
+    }
     const shouldUseDark = localStorage.getItem(THEME_KEY) === "dark"
       || (!localStorage.getItem(THEME_KEY) && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = shouldUseDark ? "dark" : "light";
     const hydrationTimer = window.setTimeout(() => {
       setFavorites(new Set(savedFavorites));
+      setPinnedPlatforms(new Set(savedPinned));
       setDark(shouldUseDark);
       void loadTrends();
     }, 0);
@@ -123,6 +137,16 @@ export function TrendDashboard() {
       if (next.has(key)) next.delete(key);
       else next.add(key);
       localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
+      return next;
+    });
+  };
+
+  const togglePinned = (platformId: PlatformId) => {
+    setPinnedPlatforms((current) => {
+      const next = new Set(current);
+      if (next.has(platformId)) next.delete(platformId);
+      else next.add(platformId);
+      localStorage.setItem(PINNED_KEY, JSON.stringify([...next]));
       return next;
     });
   };
@@ -201,7 +225,11 @@ export function TrendDashboard() {
     return (response?.boards ?? [])
       .filter((board) => board.platform.region === region)
       .filter((board) => selected === "all" || board.platform.id === selected)
-      .sort((first, second) => Number(second.items.length > 0) - Number(first.items.length > 0))
+      .sort((first, second) => {
+        const pinOrder = Number(pinnedPlatforms.has(second.platform.id))
+          - Number(pinnedPlatforms.has(first.platform.id));
+        return pinOrder || Number(second.items.length > 0) - Number(first.items.length > 0);
+      })
       .map((board) => ({
         ...board,
         items: board.items.filter((item) => {
@@ -215,7 +243,7 @@ export function TrendDashboard() {
         }),
       }))
       .filter((board) => !favoritesOnly || board.items.length > 0);
-  }, [favorites, favoritesOnly, query, region, response, selected, translations]);
+  }, [favorites, favoritesOnly, pinnedPlatforms, query, region, response, selected, translations]);
 
   const availableCount = (response?.boards ?? []).filter((board) => board.items.length).length;
 
@@ -343,9 +371,11 @@ export function TrendDashboard() {
                 board={board}
                 compact={view === "compact"}
                 favorites={favorites}
+                pinned={pinnedPlatforms.has(board.platform.id)}
                 languageMode={languageMode}
                 translations={translations}
                 onToggleFavorite={toggleFavorite}
+                onTogglePinned={togglePinned}
               />
             ))}
           </div>
@@ -371,16 +401,20 @@ function TrendBoardCard({
   board,
   compact,
   favorites,
+  pinned,
   languageMode,
   translations,
   onToggleFavorite,
+  onTogglePinned,
 }: {
   board: TrendBoard;
   compact: boolean;
   favorites: Set<string>;
+  pinned: boolean;
   languageMode: LanguageMode;
   translations: Record<string, string>;
   onToggleFavorite: (key: string) => void;
+  onTogglePinned: (platformId: PlatformId) => void;
 }) {
   return (
     <article
@@ -397,6 +431,14 @@ function TrendBoardCard({
             <b>·</b>{board.items.length} 条{board.items.length > 10 ? " · 可滚动" : ""}
           </p>
         </div>
+        <button
+          className={`pin-button ${pinned ? "pinned" : ""}`}
+          onClick={() => onTogglePinned(board.platform.id)}
+          aria-label={pinned ? `取消置顶${board.platform.name}` : `置顶${board.platform.name}`}
+          title={pinned ? "取消置顶" : "置顶"}
+        >
+          <Pin size={15} fill={pinned ? "currentColor" : "none"} />
+        </button>
         <a href={board.platform.homepage} target="_blank" rel="noreferrer" aria-label={`打开${board.platform.name}`}>
           <ExternalLink size={16} />
         </a>
