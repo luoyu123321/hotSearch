@@ -452,7 +452,7 @@ button {
 .board-card {
   min-width: 0;
   min-height: 520px;
-  max-height: 720px;
+  max-height: 680px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
