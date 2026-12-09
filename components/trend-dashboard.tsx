@@ -268,37 +268,36 @@ export function TrendDashboard() {
         </div>
       </header>
 
-      <section className="hero">
-        <div className="search-box">
-          <Search size={20} />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={coverCopy.searchPlaceholder}
-            aria-label={coverCopy.searchAria}
-          />
-          {query && <kbd>{visibleBoards.reduce((sum, board) => sum + board.items.length, 0)} 条</kbd>}
-        </div>
-      </section>
-
       <section className="content">
-        <div className="region-tabs" role="tablist" aria-label="资料分区">
-          <button
-            className={region === "china" ? "active" : ""}
-            onClick={() => { setRegion("china"); setSelected("all"); }}
-          >
-            <BookOpen size={16} /> {coverCopy.regionChina}
-          </button>
-          <button
-            className={region === "global" ? "active" : ""}
-            onClick={() => { setRegion("global"); setSelected("all"); }}
-          >
-            <Globe2 size={16} /> {coverCopy.regionGlobal}
-          </button>
+        <div className="controls-row">
+          <div className="region-tabs" role="tablist" aria-label="资料分区">
+            <button
+              className={region === "china" ? "active" : ""}
+              onClick={() => { setRegion("china"); setSelected("all"); }}
+            >
+              <BookOpen size={16} /> {coverCopy.regionChina}
+            </button>
+            <button
+              className={region === "global" ? "active" : ""}
+              onClick={() => { setRegion("global"); setSelected("all"); }}
+            >
+              <Globe2 size={16} /> {coverCopy.regionGlobal}
+            </button>
+          </div>
+          <div className="search-box">
+            <Search size={18} />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={coverCopy.searchPlaceholder}
+              aria-label={coverCopy.searchAria}
+            />
+            {query && <kbd>{visibleBoards.reduce((sum, board) => sum + board.items.length, 0)} 条</kbd>}
+          </div>
         </div>
 
         <div className="toolbar">
-          <div>
+          <div className="toolbar-title">
             <h2>{overviewTitle}</h2>
             <span>{response ? `整理于 ${formatTime(response.generatedAt)}` : "正在同步文档源…"}</span>
           </div>
@@ -421,7 +420,7 @@ function TrendBoardCard({
           <p>
             <span className={`status-dot ${board.status}`} />
             {statusLabel}
-            <b>·</b>{board.items.length} 条{board.items.length > 10 ? " · 可滚动" : ""}
+            <b>·</b>{board.items.length} 条
           </p>
         </div>
         <button

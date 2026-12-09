@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import { Inter, Noto_Sans_SC } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 const notoSans = Noto_Sans_SC({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans-sc",
   display: "swap",
 });
