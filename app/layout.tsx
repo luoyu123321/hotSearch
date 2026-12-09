@@ -10,8 +10,8 @@ const notoSans = Noto_Sans_SC({
 });
 
 export const metadata: Metadata = {
-  title: "HotScope · 全网热榜",
-  description: "一个简洁、透明的国内外多平台热搜聚合站",
+  title: "DevNotes · 技术阅读",
+  description: "技术文档与阅读清单，按主题整理的学习资料",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",

@@ -1,6 +1,18 @@
 import type { Platform, PlatformId } from "./types";
 
 export const platforms: Record<PlatformId, Platform> = {
+  juejin: {
+    id: "juejin", name: "掘金热榜", shortName: "掘金", region: "china",
+    accent: "#1e80ff", homepage: "https://juejin.cn/hot/articles",
+  },
+  csdn: {
+    id: "csdn", name: "CSDN 热榜", shortName: "CSDN", region: "china",
+    accent: "#fc5531", homepage: "https://blog.csdn.net/rank/list",
+  },
+  v2ex: {
+    id: "v2ex", name: "V2EX 热议", shortName: "V2EX", region: "china",
+    accent: "#778087", homepage: "https://www.v2ex.com/?tab=hot",
+  },
   weibo: {
     id: "weibo", name: "微博热搜", shortName: "微博", region: "china",
     accent: "#ff8200", homepage: "https://s.weibo.com/top/summary",
@@ -33,14 +45,6 @@ export const platforms: Record<PlatformId, Platform> = {
     id: "kuaishou", name: "快手热榜", shortName: "快手", region: "china",
     accent: "#ff4906", homepage: "https://www.kuaishou.com/brilliant",
   },
-  juejin: {
-    id: "juejin", name: "掘金热榜", shortName: "掘金", region: "china",
-    accent: "#1e80ff", homepage: "https://juejin.cn/hot/articles",
-  },
-  csdn: {
-    id: "csdn", name: "CSDN 热榜", shortName: "CSDN", region: "china",
-    accent: "#fc5531", homepage: "https://blog.csdn.net/rank/list",
-  },
   ithome: {
     id: "ithome", name: "IT之家资讯", shortName: "IT之家", region: "china",
     accent: "#d22222", homepage: "https://www.ithome.com/",
@@ -48,10 +52,6 @@ export const platforms: Record<PlatformId, Platform> = {
   sspai: {
     id: "sspai", name: "少数派热榜", shortName: "少数派", region: "china",
     accent: "#d71a1b", homepage: "https://sspai.com/",
-  },
-  v2ex: {
-    id: "v2ex", name: "V2EX 热议", shortName: "V2EX", region: "china",
-    accent: "#778087", homepage: "https://www.v2ex.com/?tab=hot",
   },
   youtube: {
     id: "youtube", name: "YouTube 热门", shortName: "YouTube", region: "global",

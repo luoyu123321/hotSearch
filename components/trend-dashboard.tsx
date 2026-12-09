@@ -2,9 +2,9 @@
 
 import {
   AlertTriangle,
+  BookOpen,
   Clock3,
   ExternalLink,
-  Flame,
   Globe2,
   Grid2X2,
   Languages,
@@ -17,6 +17,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { coverCopy, platformCover } from "@/lib/trends/cover";
 import { platforms } from "@/lib/trends/platforms";
 import type {
   PlatformId,
@@ -37,6 +38,13 @@ const TRANSLATION_ITEMS_PER_BOARD = 10;
 
 function itemKey(platform: PlatformId, item: TrendItem) {
   return `${platform}:${item.id}`;
+}
+
+function coverOf(platformId: PlatformId) {
+  return platformCover[platformId] ?? {
+    name: platforms[platformId].name,
+    shortName: platforms[platformId].shortName,
+  };
 }
 
 function formatHeat(item: TrendItem) {
@@ -172,7 +180,7 @@ export function TrendDashboard() {
       }),
     ).flat().filter((target) => !translations[target.key]);
     if (!targets.length) {
-      setTranslationMessage(`零密钥模式优先翻译每榜前 ${TRANSLATION_ITEMS_PER_BOARD} 条`);
+      setTranslationMessage(`优先翻译每组前 ${TRANSLATION_ITEMS_PER_BOARD} 条`);
       return;
     }
 
@@ -207,18 +215,13 @@ export function TrendDashboard() {
       setTranslations((current) => ({ ...current, ...nextTranslations }));
       setTranslationMessage(partial
         ? "部分标题翻译失败，已保留原文"
-        : `零密钥模式优先翻译每榜前 ${TRANSLATION_ITEMS_PER_BOARD} 条`);
+        : `优先翻译每组前 ${TRANSLATION_ITEMS_PER_BOARD} 条`);
     } catch {
       setTranslationMessage("翻译服务暂不可用，已保留原文");
     } finally {
       setTranslating(false);
     }
   };
-
-  const regionPlatforms = useMemo(
-    () => Object.values(platforms).filter((platform) => platform.region === region),
-    [region],
-  );
 
   const visibleBoards = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -234,10 +237,13 @@ export function TrendDashboard() {
         ...board,
         items: board.items.filter((item) => {
           const translatedTitle = translations[itemKey(board.platform.id, item)];
+          const cover = coverOf(board.platform.id);
           const matchesQuery = !normalizedQuery
             || item.title.toLocaleLowerCase().includes(normalizedQuery)
             || translatedTitle?.toLocaleLowerCase().includes(normalizedQuery)
-            || item.description?.toLocaleLowerCase().includes(normalizedQuery);
+            || item.description?.toLocaleLowerCase().includes(normalizedQuery)
+            || cover.name.toLocaleLowerCase().includes(normalizedQuery)
+            || cover.shortName.toLocaleLowerCase().includes(normalizedQuery);
           return matchesQuery
             && (!favoritesOnly || favorites.has(itemKey(board.platform.id, item)));
         }),
@@ -246,16 +252,16 @@ export function TrendDashboard() {
   }, [favorites, favoritesOnly, pinnedPlatforms, query, region, response, selected, translations]);
 
   const availableCount = (response?.boards ?? []).filter((board) => board.items.length).length;
+  const overviewTitle = selected === "all"
+    ? (region === "china" ? coverCopy.overviewChina : coverCopy.overviewGlobal)
+    : coverOf(selected).name;
 
   return (
     <main className="site-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="HotScope 首页">
-          <span className="brand-mark"><Flame size={19} fill="currentColor" /></span>
-          <span>HotScope</span>
-        </a>
+        <div className="topbar-spacer" aria-hidden />
         <div className="topbar-meta">
-          <span className="live-indicator"><span />{availableCount || "—"} 个信源在线</span>
+          <span className="live-indicator"><span />{coverCopy.live(availableCount || "—")}</span>
           <button className="icon-button" onClick={toggleTheme} aria-label="切换主题">
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -268,53 +274,33 @@ export function TrendDashboard() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索所有热榜关键词…"
-            aria-label="搜索热榜"
+            placeholder={coverCopy.searchPlaceholder}
+            aria-label={coverCopy.searchAria}
           />
           {query && <kbd>{visibleBoards.reduce((sum, board) => sum + board.items.length, 0)} 条</kbd>}
         </div>
       </section>
 
       <section className="content">
-        <div className="region-tabs" role="tablist" aria-label="地区">
+        <div className="region-tabs" role="tablist" aria-label="资料分区">
           <button
             className={region === "china" ? "active" : ""}
             onClick={() => { setRegion("china"); setSelected("all"); }}
           >
-            <Flame size={16} /> 国内热榜
+            <BookOpen size={16} /> {coverCopy.regionChina}
           </button>
           <button
             className={region === "global" ? "active" : ""}
             onClick={() => { setRegion("global"); setSelected("all"); }}
           >
-            <Globe2 size={16} /> 全球趋势
+            <Globe2 size={16} /> {coverCopy.regionGlobal}
           </button>
-        </div>
-
-        <div className="platform-row">
-          <button
-            className={`platform-chip ${selected === "all" ? "active" : ""}`}
-            onClick={() => setSelected("all")}
-          >
-            全部
-          </button>
-          {regionPlatforms.map((platform) => (
-            <button
-              key={platform.id}
-              className={`platform-chip ${selected === platform.id ? "active" : ""}`}
-              style={{ "--platform-color": platform.accent } as React.CSSProperties}
-              onClick={() => setSelected(platform.id)}
-            >
-              <i />{platform.shortName}
-              {platform.experimental && <sup>实验</sup>}
-            </button>
-          ))}
         </div>
 
         <div className="toolbar">
           <div>
-            <h2>{selected === "all" ? (region === "china" ? "国内热点概览" : "全球趋势概览") : platforms[selected].name}</h2>
-            <span>{response ? `聚合于 ${formatTime(response.generatedAt)}` : "正在连接各平台…"}</span>
+            <h2>{overviewTitle}</h2>
+            <span>{response ? `整理于 ${formatTime(response.generatedAt)}` : "正在同步文档源…"}</span>
           </div>
           <div className="toolbar-actions">
             {region === "global" && (
@@ -341,14 +327,14 @@ export function TrendDashboard() {
               className={`tool-button ${favoritesOnly ? "selected" : ""}`}
               onClick={() => setFavoritesOnly((value) => !value)}
             >
-              <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} /> 收藏
+              <Star size={16} fill={favoritesOnly ? "currentColor" : "none"} /> {coverCopy.favorites}
             </button>
             <div className="view-switch">
               <button className={view === "cards" ? "active" : ""} onClick={() => setView("cards")} aria-label="卡片视图"><Grid2X2 size={16} /></button>
               <button className={view === "compact" ? "active" : ""} onClick={() => setView("compact")} aria-label="紧凑视图"><List size={17} /></button>
             </div>
             <button className="tool-button" onClick={() => void loadTrends(true)} disabled={refreshing}>
-              <RefreshCw size={16} className={refreshing ? "spin" : ""} /> 刷新
+              <RefreshCw size={16} className={refreshing ? "spin" : ""} /> {coverCopy.refresh}
             </button>
           </div>
         </div>
@@ -382,15 +368,15 @@ export function TrendDashboard() {
         ) : !error ? (
           <div className="empty-state">
             <Search size={28} />
-            <h3>没有匹配的热点</h3>
-            <p>换一个关键词，或关闭“只看收藏”后再试。</p>
+            <h3>{coverCopy.emptyTitle}</h3>
+            <p>{coverCopy.emptyHint}</p>
           </div>
         ) : null}
       </section>
 
       <footer>
-        <span><Flame size={15} /> HotScope</span>
-        <p>公开数据聚合 · 不代表平台官方排名 · 不使用虚构内容补足数量</p>
+        <span><BookOpen size={15} /> {coverCopy.brand}</span>
+        <p>{coverCopy.footerTagline}</p>
         <a href="https://github.com" target="_blank" rel="noreferrer">GitHub <ExternalLink size={13} /></a>
       </footer>
     </main>
@@ -416,30 +402,37 @@ function TrendBoardCard({
   onToggleFavorite: (key: string) => void;
   onTogglePinned: (platformId: PlatformId) => void;
 }) {
+  const cover = coverOf(board.platform.id);
+  const statusLabel = board.status === "fresh"
+    ? coverCopy.statusFresh
+    : board.status === "stale"
+      ? coverCopy.statusStale
+      : coverCopy.statusError;
+
   return (
     <article
       className={`board-card ${compact ? "compact" : ""}`}
       style={{ "--accent": board.platform.accent } as React.CSSProperties}
     >
       <div className="board-head">
-        <div className="platform-symbol">{board.platform.shortName.slice(0, 1)}</div>
+        <div className="platform-symbol">{cover.shortName.slice(0, 1)}</div>
         <div>
-          <h3>{board.platform.name}</h3>
+          <h3>{cover.name}</h3>
           <p>
             <span className={`status-dot ${board.status}`} />
-            {board.status === "fresh" ? "实时数据" : board.status === "stale" ? "缓存数据" : "暂不可用"}
+            {statusLabel}
             <b>·</b>{board.items.length} 条{board.items.length > 10 ? " · 可滚动" : ""}
           </p>
         </div>
         <button
           className={`pin-button ${pinned ? "pinned" : ""}`}
           onClick={() => onTogglePinned(board.platform.id)}
-          aria-label={pinned ? `取消置顶${board.platform.name}` : `置顶${board.platform.name}`}
+          aria-label={pinned ? `取消置顶${cover.name}` : `置顶${cover.name}`}
           title={pinned ? "取消置顶" : "置顶"}
         >
           <Pin size={15} fill={pinned ? "currentColor" : "none"} />
         </button>
-        <a href={board.platform.homepage} target="_blank" rel="noreferrer" aria-label={`打开${board.platform.name}`}>
+        <a href={board.platform.homepage} target="_blank" rel="noreferrer" aria-label={`打开${cover.name}`}>
           <ExternalLink size={16} />
         </a>
       </div>
@@ -461,13 +454,13 @@ function TrendBoardCard({
                   {!compact && item.description && <small>{item.description}</small>}
                   <span className="item-meta">
                     {item.author && <em>{item.author}</em>}
-                    {formatHeat(item) && <span><Flame size={12} />{formatHeat(item)}</span>}
+                    {formatHeat(item) && <span>{formatHeat(item)}</span>}
                   </span>
                 </a>
                 <button
                   className={`favorite-button ${saved ? "saved" : ""}`}
                   onClick={() => onToggleFavorite(key)}
-                  aria-label={saved ? "取消收藏" : "收藏"}
+                  aria-label={saved ? "取消书签" : "加入书签"}
                 >
                   <Star size={15} fill={saved ? "currentColor" : "none"} />
                 </button>
@@ -476,12 +469,12 @@ function TrendBoardCard({
           })}
         </ol>
       ) : (
-        <div className="board-empty"><AlertTriangle size={20} />等待该平台恢复数据</div>
+        <div className="board-empty"><AlertTriangle size={20} />{coverCopy.boardEmpty}</div>
       )}
 
       <div className="board-foot">
         <span><Clock3 size={13} /> {formatTime(board.fetchedAt)}</span>
-        <span>来源：{board.source}</span>
+        <span>{coverCopy.sourcePrefix}：{cover.shortName}</span>
       </div>
     </article>
   );
