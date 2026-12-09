@@ -451,10 +451,12 @@ function TrendBoardCard({
                 <a href={item.url} target="_blank" rel="noreferrer">
                   <strong>{displayTitle}</strong>
                   {!compact && item.description && <small>{item.description}</small>}
-                  <span className="item-meta">
-                    {item.author && <em>{item.author}</em>}
-                    {formatHeat(item) && <span>{formatHeat(item)}</span>}
-                  </span>
+                  {(item.author || formatHeat(item)) && (
+                    <span className="item-meta">
+                      {item.author && <em>{item.author}</em>}
+                      {formatHeat(item) && <span>{formatHeat(item)}</span>}
+                    </span>
+                  )}
                 </a>
                 <button
                   className={`favorite-button ${saved ? "saved" : ""}`}
