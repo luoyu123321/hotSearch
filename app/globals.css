@@ -43,6 +43,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--text);
   background:
     radial-gradient(1200px 480px at 50% -120px, color-mix(in srgb, var(--brand) 7%, transparent), transparent 70%),
@@ -52,6 +53,7 @@ body {
   letter-spacing: -0.011em;
   transition: background 180ms ease, color 180ms ease;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 button,
@@ -62,6 +64,7 @@ input {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {
@@ -70,16 +73,18 @@ button {
 
 .site-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .topbar {
-  height: 56px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(28px, calc((100vw - 1280px) / 2));
+  padding: env(safe-area-inset-top) max(28px, calc((100vw - 1280px) / 2)) 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px) saturate(1.2);
@@ -611,6 +616,7 @@ button {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--strong-line) transparent;
@@ -940,29 +946,49 @@ footer a:hover {
 }
 
 @media (max-width: 1050px) {
+  .content {
+    width: min(100%, 1280px);
+    padding-inline: 20px;
+  }
+
+  .topbar {
+    padding-inline: 20px;
+  }
+
   .boards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  footer {
+    padding-inline: 20px;
   }
 }
 
 @media (max-width: 700px) {
   .topbar {
-    height: 52px;
-    padding-inline: 16px;
+    min-height: 48px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
   }
 
   .live-indicator {
     display: none;
   }
 
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
   .content {
-    padding: 22px 16px 56px;
+    padding: 16px max(14px, env(safe-area-inset-left)) calc(48px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
   }
 
   .controls-row {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    margin-bottom: 18px;
   }
 
   .region-tabs {
@@ -972,45 +998,95 @@ footer a:hover {
   .region-tabs button {
     flex: 1;
     justify-content: center;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .search-box {
+    height: 44px;
+    padding-inline: 14px;
+  }
+
+  /* 避免 iOS 聚焦输入框时自动放大页面 */
+  .search-box input {
+    font-size: 16px;
   }
 
   .toolbar {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .toolbar h2 {
-    font-size: 20px;
-  }
-
-  .board-card {
-    min-height: 460px;
-    max-height: none;
+    font-size: 18px;
   }
 
   .toolbar-actions {
     width: 100%;
     flex-wrap: wrap;
+    gap: 8px;
   }
 
   .tool-button {
     justify-content: center;
-    flex: 1;
+    flex: 1 1 calc(50% - 8px);
+    min-height: 40px;
+    font-size: 13px;
   }
 
   .language-switch {
     order: -1;
     width: 100%;
     justify-content: center;
+    min-height: 40px;
   }
 
   .view-switch {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .view-switch button {
+    width: 40px;
+    height: 32px;
   }
 
   .boards-grid,
   .compact-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .board-card,
+  .board-card.compact,
+  .skeleton-card {
+    min-height: 0;
+    max-height: min(68vh, 560px);
+    border-radius: 14px;
+  }
+
+  .board-head {
+    min-height: 60px;
+    padding: 12px 14px;
+  }
+
+  .platform-symbol {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .trend-list li {
+    min-height: 48px;
+    padding: 10px 12px 10px 14px;
+  }
+
+  .trend-list strong {
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .favorite-button,
@@ -1018,15 +1094,44 @@ footer a:hover {
     opacity: 1;
   }
 
+  .favorite-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .empty-state {
+    min-height: 220px;
+    padding: 24px 16px;
+  }
+
   footer {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
-    padding: 18px 16px;
+    padding: 16px max(14px, env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
   }
 
   footer p {
     margin: 2px 0;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 380px) {
+  .region-tabs button {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .tool-button {
+    flex: 1 1 100%;
+  }
+
+  .board-card,
+  .board-card.compact,
+  .skeleton-card {
+    max-height: min(72vh, 520px);
   }
 }
 

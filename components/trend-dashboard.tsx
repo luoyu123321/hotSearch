@@ -83,6 +83,7 @@ export function TrendDashboard() {
   const [translating, setTranslating] = useState(false);
   const [translationProgress, setTranslationProgress] = useState({ done: 0, total: 0 });
   const [translationMessage, setTranslationMessage] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
   const loadTrends = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -98,6 +99,14 @@ export function TrendDashboard() {
       setLoading(false);
       setRefreshing(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 700px)");
+    const syncMobile = () => setIsMobile(media.matches);
+    syncMobile();
+    media.addEventListener("change", syncMobile);
+    return () => media.removeEventListener("change", syncMobile);
   }, []);
 
   useEffect(() => {
@@ -289,8 +298,12 @@ export function TrendDashboard() {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={coverCopy.searchPlaceholder}
+              placeholder={isMobile ? coverCopy.searchPlaceholderMobile : coverCopy.searchPlaceholder}
               aria-label={coverCopy.searchAria}
+              enterKeyHint="search"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
             />
             {query && <kbd>{visibleBoards.reduce((sum, board) => sum + board.items.length, 0)} 条</kbd>}
           </div>

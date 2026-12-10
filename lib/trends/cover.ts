@@ -31,6 +31,7 @@ export const coverCopy = {
   pageTitle: "DevNotes · 技术阅读",
   pageDescription: "技术文档与阅读清单，按主题整理的学习资料",
   searchPlaceholder: "搜索文档与知识点…",
+  searchPlaceholderMobile: "搜索文档…",
   searchAria: "搜索文档",
   regionChina: "中文资料",
   regionGlobal: "英文资料",
