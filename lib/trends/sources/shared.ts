@@ -51,7 +51,7 @@ export function uniqueAndRank(items: Omit<TrendItem, "rank">[]): TrendItem[] {
 
 export async function fetchWithTimeout(
   url: string,
-  init: RequestInit & { next?: { revalidate?: number } } = {},
+  init: RequestInit = {},
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -64,7 +64,7 @@ export async function fetchWithTimeout(
         ...init.headers,
       },
       signal: controller.signal,
-      next: { revalidate: 600, ...init.next },
+      cache: "no-store",
     });
     if (!response.ok) throw new Error(`上游返回 HTTP ${response.status}`);
     return response;

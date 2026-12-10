@@ -90,7 +90,9 @@ export function TrendDashboard() {
     else setLoading(true);
     setError(null);
     try {
-      const result = await fetch(`/api/trends${manual ? `?refresh=${Date.now()}` : ""}`);
+      const result = await fetch(`/api/trends?refresh=${Date.now()}`, {
+        cache: "no-store",
+      });
       if (!result.ok) throw new Error(`数据接口返回 ${result.status}`);
       setResponse(await result.json() as TrendsResponse);
     } catch (cause) {

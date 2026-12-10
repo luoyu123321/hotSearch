@@ -1,5 +1,4 @@
-import { unstable_cache } from "next/cache";
-import { platforms, defaultPlatformIds } from "./platforms";
+import { platforms } from "./platforms";
 import { domesticAdapters } from "./sources/domestic";
 import { globalAdapters } from "./sources/global";
 import type {
@@ -15,18 +14,8 @@ const adapters: Record<PlatformId, SourceAdapter> = {
   ...globalAdapters,
 } as Record<PlatformId, SourceAdapter>;
 
+/** 仅进程内兜底：上游失败时回退最近一次成功结果，不做跨请求缓存 */
 const lastSuccessful = new Map<PlatformId, { result: SourceResult; fetchedAt: string }>();
-
-const cachedAdapters = Object.fromEntries(
-  defaultPlatformIds.map((id) => [
-    id,
-    unstable_cache(
-      async () => adapters[id](),
-      ["trend-board", id],
-      { revalidate: 600, tags: [`trend-board-${id}`] },
-    ),
-  ]),
-) as Record<PlatformId, () => Promise<SourceResult>>;
 
 export function isPlatformId(value: string): value is PlatformId {
   return value in platforms;
@@ -35,7 +24,7 @@ export function isPlatformId(value: string): value is PlatformId {
 export async function getTrendBoard(platformId: PlatformId): Promise<TrendBoard> {
   const fetchedAt = new Date().toISOString();
   try {
-    const result = await cachedAdapters[platformId]();
+    const result = await adapters[platformId]();
     lastSuccessful.set(platformId, { result, fetchedAt });
     return {
       platform: platforms[platformId],
@@ -57,7 +46,7 @@ export async function getTrendBoard(platformId: PlatformId): Promise<TrendBoard>
         status: "stale",
         fetchedAt: previous.fetchedAt,
         source: previous.result.source,
-        message: `实时更新失败，正在展示最近缓存：${message}`,
+        message: `实时更新失败，正在展示最近成功结果：${message}`,
       };
     }
     return {

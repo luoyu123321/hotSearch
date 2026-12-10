@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const response = await getTrends(ids);
   return NextResponse.json(response, {
     headers: {
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "no-store, max-age=0",
       "X-Content-Type-Options": "nosniff",
     },
   });
